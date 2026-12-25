@@ -1,19 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useParams } from "next/navigation";
+import { create } from "zustand";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getProjects } from "@/features/projects/actions";
 
+// склад: проекты видны и на странице, и в меню слева
+export const useProjectStore = create(() => ({
+  slug: "",
+  projects: [{ id: "", name: "" }],
+}));
+
 function ProjectList() {
   const { workspaceSlug } = useParams();
-  const [projects, setProjects] = useState([{ id: "", name: "" }]);
+  const projects = useProjectStore((store) => store.projects);
 
   async function loadProjects() {
     try {
-      setProjects(await getProjects(String(workspaceSlug)));
+      const data = await getProjects(String(workspaceSlug));
+      useProjectStore.setState({ slug: String(workspaceSlug), projects: data });
     } catch {
       alert("Could not load projects");
     }
