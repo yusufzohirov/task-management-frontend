@@ -4,6 +4,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import CommentList from "@/features/comments/components/comment-list";
 import { deleteIssue, updateIssue } from "@/features/issues/actions";
 import { loadIssues, useIssueStore } from "@/features/issues/store";
 
@@ -125,6 +126,7 @@ function IssueList() {
               <Button size="sm" variant="destructive" onClick={() => handleDelete(e.id)}>
                 Delete
               </Button>
+              <CommentList id={e.id} />
             </CardContent>
           </Card>
         );
