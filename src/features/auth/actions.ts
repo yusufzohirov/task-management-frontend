@@ -1,4 +1,4 @@
-import { api, authHeader, clearTokens, saveTokens } from "@/lib/api";
+import { api, authHeader, clearTokens, getToken, saveTokens } from "@/lib/api";
 
 export async function login(data: object) {
   const res = await api.post("/auth/login", data);
@@ -11,7 +11,7 @@ export async function register(data: object) {
 }
 
 export async function logout() {
-  const refresh_token = localStorage.getItem("refresh_token");
+  const refresh_token = getToken("refresh_token");
   await api.post("/auth/logout", { refresh_token }).catch(() => {});
   clearTokens();
 }
@@ -31,12 +31,11 @@ export async function changePassword(data: object) {
 }
 
 export async function refresh() {
-  const refresh_token = localStorage.getItem("refresh_token");
+  const refresh_token = getToken("refresh_token");
 
   try {
     const res = await api.post("/auth/refresh", { refresh_token });
     saveTokens(res.data);
   } catch {
-    // не получилось: оставляем старые токены
   }
 }

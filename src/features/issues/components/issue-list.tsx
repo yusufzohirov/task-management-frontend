@@ -5,8 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import CommentList from "@/features/comments/components/comment-list";
-import { deleteIssue, updateIssue } from "@/features/issues/actions";
+import { createIssue, deleteIssue, updateIssue } from "@/features/issues/actions";
+import IssueAssignees, { loadAssignees } from "@/features/issues/components/issue-assignees";
+import IssueRelations from "@/features/issues/components/issue-relations";
 import { loadIssues, useIssueStore } from "@/features/issues/store";
+import IssueLabels from "@/features/labels/components/issue-labels";
+import LabelList from "@/features/labels/components/label-list";
+import StateForm from "@/features/states/components/state-form";
+import StateHeader from "@/features/states/components/state-header";
 
 function IssueList() {
   const { workspaceSlug, projectId } = useParams();
@@ -20,58 +26,85 @@ function IssueList() {
   async function handleShow() {
     try {
       await loadIssues(url, search);
+      await loadAssignees(workspaceSlug, url);
     } catch {
-      alert("Could not load issues");
     }
   }
 
-  async function handleSearch(text = "") {
+  async function handleSearch(text) {
     router.replace("?search=" + encodeURIComponent(text));
 
     try {
       await loadIssues(url, text);
     } catch {
-      alert("Could not search issues");
     }
   }
 
-  async function handleEdit(id = "") {
-    const title = prompt("New title");
-
+  async function handleEdit(id, title) {
     if (title) {
       try {
         await updateIssue(url, id, { title: title });
         await loadIssues(url, search);
       } catch {
-        alert("Could not update issue");
       }
     }
   }
 
-  async function handleStatus(id = "", stateId = "") {
+  async function handleDescription(id, text) {
+    try {
+      await updateIssue(url, id, { description: text });
+      await loadIssues(url, search);
+    } catch {
+    }
+  }
+
+  async function handleStartDate(id, date) {
+    try {
+      await updateIssue(url, id, { start_date: date ? date + "T00:00:00.000Z" : null });
+      await loadIssues(url, search);
+    } catch {
+    }
+  }
+
+  async function handleDueDate(id, date) {
+    try {
+      await updateIssue(url, id, { due_date: date ? date + "T00:00:00.000Z" : null });
+      await loadIssues(url, search);
+    } catch {
+    }
+  }
+
+  async function handleSubIssue(id, title) {
+    if (title) {
+      try {
+        await createIssue(url, { title: title, parent_id: id, state_id: states[0].id });
+        await loadIssues(url, search);
+      } catch {
+      }
+    }
+  }
+
+  async function handleStatus(id, stateId) {
     try {
       await updateIssue(url, id, { state_id: stateId });
       await loadIssues(url, search);
     } catch {
-      alert("Could not change status");
     }
   }
 
-  async function handlePriority(id = "", priority = "") {
+  async function handlePriority(id, priority) {
     try {
       await updateIssue(url, id, { priority: priority });
       await loadIssues(url, search);
     } catch {
-      alert("Could not change priority");
     }
   }
 
-  async function handleDelete(id = "") {
+  async function handleDelete(id) {
     try {
       await deleteIssue(url, id);
       await loadIssues(url, search);
     } catch {
-      alert("Could not delete issue");
     }
   }
 
@@ -88,20 +121,30 @@ function IssueList() {
         </Button>
       </div>
 
+      <StateForm />
+      <LabelList />
+
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:overflow-x-auto md:pb-2">
         {states.map((s) => {
           if (!s.id) return null;
 
           return (
             <section key={s.id} className="grid content-start gap-2 md:w-72 md:shrink-0">
-              <h2 className="text-sm font-medium text-muted-foreground">{s.name}</h2>
+              <StateHeader id={s.id} name={s.name} />
 
               {issues
                 .filter((e) => e.state_id === s.id)
                 .map((e) => (
                   <Card key={e.id} size="sm">
                     <CardContent className="flex flex-wrap items-center gap-2">
-                      <h3 className="w-full font-medium break-words">{e.title}</h3>
+                      <Input
+                        key={e.title}
+                        aria-label="Title"
+                        defaultValue={e.title}
+                        onBlur={(event) => {
+                          if (event.target.value !== e.title) handleEdit(e.id, event.target.value);
+                        }}
+                      />
 
                       <select
                         aria-label="Status"
@@ -127,12 +170,54 @@ function IssueList() {
                         <option value="high">High</option>
                         <option value="urgent">Urgent</option>
                       </select>
-                      <Button size="sm" variant="outline" onClick={() => handleEdit(e.id)}>
-                        Edit
-                      </Button>
                       <Button size="sm" variant="destructive" onClick={() => handleDelete(e.id)}>
                         Delete
                       </Button>
+                      <label className="flex w-full justify-between text-sm">
+                        Start date
+                        <input
+                          type="date"
+                          defaultValue={(e.start_date || "").slice(0, 10)}
+                          onChange={(event) => handleStartDate(e.id, event.target.value)}
+                        />
+                      </label>
+                      <label className="flex w-full justify-between text-sm">
+                        Due date
+                        <input
+                          type="date"
+                          defaultValue={(e.due_date || "").slice(0, 10)}
+                          onChange={(event) => handleDueDate(e.id, event.target.value)}
+                        />
+                      </label>
+                      <details className="w-full">
+                        <summary className="cursor-pointer text-sm">Description</summary>
+                        <textarea
+                          aria-label="Description"
+                          defaultValue={e.description || ""}
+                          onBlur={(event) => handleDescription(e.id, event.target.value)}
+                          className="mt-2 w-full rounded-md border bg-background p-2 text-sm"
+                        />
+                      </details>
+                      {issues
+                        .filter((sub) => sub.parent_id === e.id)
+                        .map((sub) => (
+                          <p key={sub.id} className="w-full text-sm">
+                            — {sub.title}
+                          </p>
+                        ))}
+                      {!e.parent_id && (
+                        <Input
+                          aria-label="New sub-issue"
+                          placeholder="New sub-issue"
+                          onBlur={(event) => {
+                            handleSubIssue(e.id, event.target.value);
+                            event.target.value = "";
+                          }}
+                        />
+                      )}
+                      <IssueRelations id={e.id} />
+                      <IssueAssignees id={e.id} />
+                      <IssueLabels id={e.id} />
                       <CommentList id={e.id} />
                     </CardContent>
                   </Card>

@@ -9,8 +9,6 @@ import {
 } from "@/components/ui/card";
 import LoginForm from "@/features/auth/components/login-form";
 
-// TODO(логика): если сессия уже есть — сразу на /workspaces (см. объяснение Фазы 1).
-
 export default function LoginPage() {
   return (
     <Card>

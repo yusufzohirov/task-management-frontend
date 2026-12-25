@@ -14,7 +14,6 @@ type Props = {
 };
 
 export default async function RegisterPage({ searchParams }: Props) {
-  // TODO(логика): если сессия уже есть — сразу на /workspaces.
   const { invite } = await searchParams;
 
   return (

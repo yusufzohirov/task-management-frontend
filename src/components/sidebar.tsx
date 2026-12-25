@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { BriefcaseIcon, SquarePenIcon, UserIcon } from "lucide-react";
+import { useParams, usePathname } from "next/navigation";
+import { ArrowLeftIcon, BriefcaseIcon, SettingsIcon, SquarePenIcon, UserIcon, UsersIcon } from "lucide-react";
 import LogoutButton from "@/features/auth/components/logout-button";
 import { useProjectStore } from "@/features/projects/components/project-list";
 
-// верхняя панель: workspace слева, профиль и выход справа
 export function TopBar() {
   const { workspaceSlug } = useParams();
 
@@ -29,12 +28,37 @@ export function TopBar() {
   );
 }
 
-// меню слева
 function Sidebar() {
   const { workspaceSlug } = useParams();
   const slug = useProjectStore((store) => store.slug);
   const projects = useProjectStore((store) => store.projects);
+  const pathname = usePathname();
   const link = "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted";
+  const settings = `/workspaces/${workspaceSlug}/settings`;
+
+  if (pathname.startsWith(settings)) {
+    return (
+      <aside className="flex flex-col gap-1 border-b bg-card p-3 md:w-60 md:shrink-0 md:border-r md:border-b-0">
+        <Link href={`/workspaces/${workspaceSlug}/projects`} className={link + " font-semibold"}>
+          <ArrowLeftIcon className="size-4" />
+          Workspace settings
+        </Link>
+
+        <p className="px-2 pt-3 text-xs font-medium text-muted-foreground">Administration</p>
+        <Link href={settings} className={pathname === settings ? link + " bg-muted" : link}>
+          <SettingsIcon className="size-4" />
+          General
+        </Link>
+        <Link
+          href={settings + "/members"}
+          className={pathname === settings + "/members" ? link + " bg-muted" : link}
+        >
+          <UsersIcon className="size-4" />
+          Members
+        </Link>
+      </aside>
+    );
+  }
 
   return (
     <aside className="flex flex-col gap-1 border-b bg-card p-3 md:w-60 md:shrink-0 md:border-r md:border-b-0">
@@ -63,6 +87,11 @@ function Sidebar() {
             </Link>
           );
         })}
+
+      <Link href={settings} className={link}>
+        <SettingsIcon className="size-4" />
+        Settings
+      </Link>
     </aside>
   );
 }

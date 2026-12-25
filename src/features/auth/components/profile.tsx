@@ -12,7 +12,6 @@ function Profile() {
     try {
       setUser(await getMe());
     } catch {
-      alert("Could not load profile");
     }
   }
 

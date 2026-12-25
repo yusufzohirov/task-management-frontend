@@ -5,9 +5,10 @@ import { useParams } from "next/navigation";
 import { create } from "zustand";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { getProjects } from "@/features/projects/actions";
+import { Input } from "@/components/ui/input";
+import { deleteProject, getProjects, updateProject } from "@/features/projects/actions";
+import ProjectMembers from "@/features/projects/components/project-members";
 
-// склад: проекты видны и на странице, и в меню слева
 export const useProjectStore = create(() => ({
   slug: "",
   projects: [{ id: "", name: "" }],
@@ -22,7 +23,24 @@ function ProjectList() {
       const data = await getProjects(String(workspaceSlug));
       useProjectStore.setState({ slug: String(workspaceSlug), projects: data });
     } catch {
-      alert("Could not load projects");
+    }
+  }
+
+  async function handleRename(id, name) {
+    if (name) {
+      try {
+        await updateProject(workspaceSlug, id, { name: name });
+        await loadProjects();
+      } catch {
+      }
+    }
+  }
+
+  async function handleDelete(id) {
+    try {
+      await deleteProject(workspaceSlug, id);
+      await loadProjects();
+    } catch {
     }
   }
 
@@ -37,11 +55,25 @@ function ProjectList() {
           if (!e.id) return null;
 
           return (
-            <Link key={e.id} href={`/workspaces/${workspaceSlug}/projects/${e.id}/issues`}>
-              <Card size="sm" className="hover:bg-muted">
-                <CardContent className="font-medium break-words">{e.name}</CardContent>
-              </Card>
-            </Link>
+            <Card key={e.id} size="sm">
+              <CardContent className="flex flex-wrap gap-2">
+                <Input
+                  aria-label="Project name"
+                  defaultValue={e.name}
+                  onBlur={(event) => handleRename(e.id, event.target.value)}
+                />
+                <Button
+                  nativeButton={false}
+                  render={<Link href={`/workspaces/${workspaceSlug}/projects/${e.id}/issues`} />}
+                >
+                  Open
+                </Button>
+                <Button variant="destructive" onClick={() => handleDelete(e.id)}>
+                  Delete
+                </Button>
+                <ProjectMembers id={e.id} />
+              </CardContent>
+            </Card>
           );
         })}
       </div>

@@ -13,7 +13,6 @@ function WorkspaceList() {
     try {
       setWorkspaces(await getWorkspaces());
     } catch {
-      alert("Could not load workspaces");
     }
   }
 

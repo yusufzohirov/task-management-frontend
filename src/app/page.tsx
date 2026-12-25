@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-// TODO(логика): по ТЗ главная — редирект: есть сессия → /workspaces, нет → /login.
-
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">

@@ -1,11 +1,13 @@
 "use client";
 
+import { useForm } from "react-hook-form";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { createComment } from "@/features/comments/actions";
+import { Input } from "@/components/ui/input";
+import { createComment, deleteComment, updateComment } from "@/features/comments/actions";
 import { loadComments, useCommentStore } from "@/features/comments/store";
 
-function CommentList({ id = "" }) {
+function CommentList({ id }) {
   const { workspaceSlug, projectId } = useParams();
   const url = `/workspaces/${workspaceSlug}/projects/${projectId}`;
   const openId = useCommentStore((store) => store.openId);
@@ -15,20 +17,37 @@ function CommentList({ id = "" }) {
     try {
       await loadComments(url, id);
     } catch {
-      alert("Could not load comments");
     }
   }
 
+  const { register, handleSubmit, getValues, reset } = useForm({ defaultValues: { body: "" } });
+
   async function handleAdd() {
-    const body = prompt("New comment");
+    const body = getValues("body");
 
     if (body) {
       try {
         await createComment(url, id, { body: body });
+        reset();
         await loadComments(url, id);
       } catch {
-        alert("Could not add comment");
       }
+    }
+  }
+
+  async function handleEdit(commentId, body) {
+    try {
+      await updateComment(url, id, commentId, { body: body });
+      await loadComments(url, id);
+    } catch {
+    }
+  }
+
+  async function handleDelete(commentId) {
+    try {
+      await deleteComment(url, id, commentId);
+      await loadComments(url, id);
+    } catch {
     }
   }
 
@@ -38,17 +57,26 @@ function CommentList({ id = "" }) {
         <Button size="sm" variant="ghost" onClick={handleShow}>
           Show comments
         </Button>
-        <Button size="sm" variant="ghost" onClick={handleAdd}>
-          Add comment
-        </Button>
       </div>
 
+      <form onSubmit={handleSubmit(handleAdd)} className="flex gap-2">
+        <Input placeholder="New comment" {...register("body")} />
+        <Button size="sm" variant="ghost" type="submit">
+          Add comment
+        </Button>
+      </form>
+
       {openId === id &&
-        comments.map((e) => (
-          <p key={e.id} className="rounded-md bg-muted p-2 text-sm break-words">
-            {e.body}
-          </p>
-        ))}
+        comments
+          .filter((e) => !e.deleted_at)
+          .map((e) => (
+            <div key={e.id} className="flex gap-2">
+              <Input defaultValue={e.body} onBlur={(event) => handleEdit(e.id, event.target.value)} />
+              <Button size="sm" variant="destructive" onClick={() => handleDelete(e.id)}>
+                Delete
+              </Button>
+            </div>
+          ))}
     </div>
   );
 }

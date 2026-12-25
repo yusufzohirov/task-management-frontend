@@ -22,9 +22,7 @@ function CreateWorkspaceForm() {
     try {
       await createWorkspace({ name, slug });
       reset();
-      alert("Workspace created");
     } catch {
-      alert("Could not create workspace");
     }
   }
 

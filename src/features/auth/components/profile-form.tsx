@@ -31,9 +31,7 @@ function ProfileForm({ user }: Props) {
 
     try {
       await updateMe({ display_name, avatar_url });
-      alert("Profile saved");
     } catch {
-      alert("Could not save profile");
     }
   }
 

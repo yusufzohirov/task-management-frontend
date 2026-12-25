@@ -24,9 +24,7 @@ function CreateProjectForm() {
     try {
       await createProject(String(workspaceSlug), { name, identifier });
       reset();
-      alert("Project created");
     } catch {
-      alert("Could not create project");
     }
   }
 

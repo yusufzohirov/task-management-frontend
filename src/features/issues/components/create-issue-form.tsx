@@ -27,9 +27,7 @@ function CreateIssueForm() {
 
       await createIssue(url, { title: title, state_id: id });
       reset();
-      alert("Issue created");
     } catch {
-      alert("Could not create issue");
     }
   }
 

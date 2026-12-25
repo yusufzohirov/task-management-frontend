@@ -27,7 +27,6 @@ function ChangePasswordForm() {
       await logout();
       router.push("/login");
     } catch {
-      alert("Could not change password");
     }
   }
 
