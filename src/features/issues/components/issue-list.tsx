@@ -88,49 +88,59 @@ function IssueList() {
         </Button>
       </div>
 
-      {issues.map((e) => {
-        if (!e.id) return null;
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:overflow-x-auto md:pb-2">
+        {states.map((s) => {
+          if (!s.id) return null;
 
-        return (
-          <Card key={e.id} size="sm">
-            <CardContent className="flex flex-wrap items-center gap-2">
-              <h2 className="w-full font-medium break-words sm:w-auto sm:flex-1">{e.title}</h2>
+          return (
+            <section key={s.id} className="grid content-start gap-2 md:w-72 md:shrink-0">
+              <h2 className="text-sm font-medium text-muted-foreground">{s.name}</h2>
 
-              <select
-                aria-label="Status"
-                value={e.state_id}
-                onChange={(event) => handleStatus(e.id, event.target.value)}
-                className="h-7 rounded-md border bg-card px-2 text-sm"
-              >
-                {states.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
+              {issues
+                .filter((e) => e.state_id === s.id)
+                .map((e) => (
+                  <Card key={e.id} size="sm">
+                    <CardContent className="flex flex-wrap items-center gap-2">
+                      <h3 className="w-full font-medium break-words">{e.title}</h3>
+
+                      <select
+                        aria-label="Status"
+                        value={e.state_id}
+                        onChange={(event) => handleStatus(e.id, event.target.value)}
+                        className="h-7 rounded-md border bg-card px-2 text-sm"
+                      >
+                        {states.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="Priority"
+                        value={e.priority}
+                        onChange={(event) => handlePriority(e.id, event.target.value)}
+                        className="h-7 rounded-md border bg-card px-2 text-sm"
+                      >
+                        <option value="none">No priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                      </select>
+                      <Button size="sm" variant="outline" onClick={() => handleEdit(e.id)}>
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="destructive" onClick={() => handleDelete(e.id)}>
+                        Delete
+                      </Button>
+                      <CommentList id={e.id} />
+                    </CardContent>
+                  </Card>
                 ))}
-              </select>
-              <select
-                aria-label="Priority"
-                value={e.priority}
-                onChange={(event) => handlePriority(e.id, event.target.value)}
-                className="h-7 rounded-md border bg-card px-2 text-sm"
-              >
-                <option value="none">No priority</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
-              </select>
-              <Button size="sm" variant="outline" onClick={() => handleEdit(e.id)}>
-                Edit
-              </Button>
-              <Button size="sm" variant="destructive" onClick={() => handleDelete(e.id)}>
-                Delete
-              </Button>
-              <CommentList id={e.id} />
-            </CardContent>
-          </Card>
-        );
-      })}
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }
