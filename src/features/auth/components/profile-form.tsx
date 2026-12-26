@@ -7,15 +7,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { updateMe } from "@/features/auth/actions";
 
-type Props = {
-  user: {
-    email: string;
-    display_name: string;
-    avatar_url: string | null;
-  };
-};
-
-function ProfileForm({ user }: Props) {
+function ProfileForm({ user }) {
   const {
     register,
     handleSubmit,
@@ -57,7 +49,7 @@ function ProfileForm({ user }: Props) {
             id="display_name"
             {...register("display_name", { required: "Enter your name" })}
           />
-          <FieldError>{errors.display_name?.message}</FieldError>
+          <FieldError>{errors.display_name && "Enter your name"}</FieldError>
         </Field>
 
         <Field>

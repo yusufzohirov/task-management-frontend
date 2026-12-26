@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getWorkspaces } from "@/features/workspaces/actions";
 
 function WorkspaceList() {
-  const [workspaces, setWorkspaces] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [workspaces, setWorkspaces] = useState([{ id: "", name: "", slug: "" }]);
 
   async function loadWorkspaces() {
     try {
@@ -23,13 +23,19 @@ function WorkspaceList() {
       </Button>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {workspaces.map((item) => (
-          <Link key={item.id} href={`/workspaces/${item.slug}/projects`}>
-            <Card size="sm" className="hover:bg-muted">
-              <CardContent className="font-medium break-words">{item.name}</CardContent>
-            </Card>
-          </Link>
-        ))}
+        {workspaces.map((item) => {
+          if (!item.id) {
+            return null;
+          }
+
+          return (
+            <Link key={item.id} href={`/workspaces/${item.slug}/projects`}>
+              <Card size="sm" className="hover:bg-muted">
+                <CardContent className="font-medium break-words">{item.name}</CardContent>
+              </Card>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

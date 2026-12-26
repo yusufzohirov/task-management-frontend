@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Auth from "@/features/auth/components/auth";
+import NotificationList from "@/features/notifications/components/notification-list";
 import CreateProjectForm from "@/features/projects/components/create-project-form";
 import ProjectList from "@/features/projects/components/project-list";
 
@@ -19,6 +20,8 @@ export default function ProjectsPage() {
       </Card>
 
       <ProjectList />
+
+      <NotificationList />
     </main>
   );
 }

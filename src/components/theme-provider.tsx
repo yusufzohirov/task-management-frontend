@@ -2,7 +2,7 @@
 
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 
-function ThemeProvider({ ...props }: React.ComponentProps<typeof NextThemesProvider>) {
+function ThemeProvider(props) {
   return <NextThemesProvider {...props} />;
 }
 

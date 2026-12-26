@@ -9,11 +9,7 @@ import {
 } from "@/components/ui/card";
 import RegisterForm from "@/features/auth/components/register-form";
 
-type Props = {
-  searchParams: Promise<{ invite?: string }>;
-};
-
-export default async function RegisterPage({ searchParams }: Props) {
+export default async function RegisterPage({ searchParams }) {
   const { invite } = await searchParams;
 
   return (

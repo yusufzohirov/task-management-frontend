@@ -1,11 +1,11 @@
 import { api, authHeader, clearTokens, getToken, saveTokens } from "@/lib/api";
 
-export async function login(data: object) {
+export async function login(data) {
   const res = await api.post("/auth/login", data);
   saveTokens(res.data);
 }
 
-export async function register(data: object) {
+export async function register(data) {
   const res = await api.post("/auth/register", data);
   saveTokens(res.data);
 }
@@ -21,12 +21,12 @@ export async function getMe() {
   return res.data;
 }
 
-export async function updateMe(data: object) {
+export async function updateMe(data) {
   const res = await api.patch("/auth/me", data, authHeader());
   return res.data;
 }
 
-export async function changePassword(data: object) {
+export async function changePassword(data) {
   await api.post("/auth/change-password", data, authHeader());
 }
 

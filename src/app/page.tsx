@@ -8,11 +8,7 @@ export default function Home() {
       <div className="flex gap-2">
         <Button nativeButton={false} render={<Link href="/login" />}>
           Sign in
-        </Button>
-        <Button variant="outline" nativeButton={false} render={<Link href="/workspaces" />}>
-          Workspaces
-        </Button>
-      </div>
+        </Button>      </div>
     </main>
   );
 }

@@ -8,11 +8,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { register as registerUser } from "@/features/auth/actions";
 
-type Props = {
-  inviteToken?: string;
-};
-
-function RegisterForm({ inviteToken }: Props) {
+function RegisterForm({ inviteToken }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
 
@@ -24,7 +20,7 @@ function RegisterForm({ inviteToken }: Props) {
     defaultValues: { display_name: "", email: "", password: "" },
   });
 
-  async function onSubmit(values: object) {
+  async function onSubmit(values) {
     try {
       await registerUser({ ...values, invite_token: inviteToken });
       router.push("/workspaces");

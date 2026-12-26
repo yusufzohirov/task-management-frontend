@@ -5,7 +5,7 @@ export async function getWorkspaces() {
   return res.data;
 }
 
-export async function createWorkspace(data: object) {
+export async function createWorkspace(data) {
   await api.post("/workspaces", data, authHeader());
 }
 

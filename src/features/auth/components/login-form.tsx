@@ -20,7 +20,7 @@ function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
-  async function onSubmit(values: object) {
+  async function onSubmit(values) {
     try {
       await login(values);
       router.push("/workspaces");

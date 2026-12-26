@@ -1,7 +1,7 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import Sidebar, { TopBar } from "@/components/sidebar";
 
-export default function WorkspaceLayout({ children }: { children: ReactNode }) {
+export default function WorkspaceLayout({ children }) {
   return (
     <div className="flex flex-1 flex-col">
       <Suspense>

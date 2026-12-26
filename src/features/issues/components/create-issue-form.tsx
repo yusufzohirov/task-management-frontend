@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { createIssue, getStates } from "@/features/issues/actions";
 
@@ -32,18 +32,18 @@ function CreateIssueForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)}>
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="title">Title</FieldLabel>
-          <Input id="title" {...register("title", { required: "Enter a title" })} />
-          <FieldError>{errors.title?.message}</FieldError>
-        </Field>
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex max-w-xl items-start gap-2">
+      <Field>
+        <FieldLabel htmlFor="title" className="sr-only">
+          Title
+        </FieldLabel>
+        <Input id="title" placeholder="New issue title" {...register("title", { required: "Enter a title" })} />
+        <FieldError>{errors.title?.message}</FieldError>
+      </Field>
 
-        <Button type="submit" className="w-fit" disabled={isSubmitting}>
-          Create issue
-        </Button>
-      </FieldGroup>
+      <Button type="submit" disabled={isSubmitting}>
+        Create issue
+      </Button>
     </form>
   );
 }
